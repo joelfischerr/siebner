@@ -207,7 +207,7 @@ const Segments = styled.div`
 `;
 const Segment = styled.button<{ $on: boolean }>`
   min-height: 40px;
-  padding: 0 12px;
+  padding: 0 clamp(6px, 4.4vw - 8px, 12px);
   font-size: 14px;
   font-weight: 750;
   ${({ $on }) => $on && css`background: ${color.ink}; color: ${color.card};`}
