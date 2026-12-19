@@ -26,6 +26,7 @@ blob-report/
 *.log
 .eslintcache
 .vercel/
+.wrangler/
 
 # Editors and operating systems
 .idea/

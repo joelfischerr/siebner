@@ -1,0 +1,11 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  // Must match the project name in Cloudflare.
+  "name": "siebner",
+  "compatibility_date": "2026-12-19",
+  // A static site: "npm run build" writes it to out/, and there is no server code.
+  "assets": {
+    "directory": "./out",
+    "not_found_handling": "404-page"
+  }
+}
