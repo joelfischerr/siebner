@@ -126,7 +126,10 @@ async function drawResult(game: Game, t: Texts, date: string): Promise<Blob> {
   });
   text(t.tagline, W - PAD, height - 70, body(28), color.inkSoft, "right", 520);
 
-  return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("no image"))), "image/png"));
+  // Not toBlob: the browser may put that off, and the share sheet has to open soon after the tap.
+  const data = canvas.toDataURL("image/png").split(",")[1];
+  if (!data) throw new Error("no image");
+  return new Blob([Uint8Array.from(atob(data), (ch) => ch.charCodeAt(0))], { type: "image/png" });
 }
 
 /** Opens the phone's share sheet, or saves the picture where sharing files isn't possible. */
