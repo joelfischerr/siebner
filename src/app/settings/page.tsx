@@ -58,17 +58,12 @@ const UPDATED = process.env.COMMIT_DATE;
 function AppVersion() {
   const t = useText();
   const lang = useLang() === "de" ? "de-CH" : "en-GB";
+  if (!HASH || !UPDATED) return null;
   return (
     <Version>
-      <a href={REPO} target="_blank" rel="noopener">{t.prefs.code}</a>
-      {HASH && UPDATED && (
-        <>
-          <br />
-          {t.prefs.updated(new Intl.DateTimeFormat(lang, { dateStyle: "medium", timeStyle: "short" }).format(new Date(UPDATED)))}
-          <br />
-          {t.prefs.version} <a href={`${REPO}/commit/${HASH}`} target="_blank" rel="noopener">{HASH.slice(0, 7)}</a>
-        </>
-      )}
+      {t.prefs.updated(new Intl.DateTimeFormat(lang, { dateStyle: "medium", timeStyle: "short" }).format(new Date(UPDATED)))}
+      <br />
+      <a href={`${REPO}/commit/${HASH}`} target="_blank" rel="noopener">{t.prefs.version(HASH.slice(0, 7))}</a>
     </Version>
   );
 }

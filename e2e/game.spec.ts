@@ -140,11 +140,10 @@ test("gives nameless players a pseudonym that stays out of the stats", async ({ 
   await expect(fields.nth(1)).toHaveValue("");
 });
 
-test("shows the code link and version in the settings", async ({ page }) => {
+test("links the version in the settings to its commit", async ({ page }) => {
   await page.goto("./settings/");
-  await expect(page.getByRole("link", { name: "Code on GitHub" })).toHaveAttribute("href", "https://github.com/joelfischerr/siebner");
   await expect(page.getByText(/Last updated: \d+ \w+ \d{4}(,| at) \d\d:\d\d/)).toBeVisible();
-  await expect(page.getByRole("link", { name: /^[0-9a-f]{7}$/ })).toHaveAttribute("href", /\/commit\/[0-9a-f]{40,64}$/);
+  await expect(page.getByRole("link", { name: /^Version [0-9a-f]{7}$/ })).toHaveAttribute("href", /^https:\/\/github\.com\/joelfischerr\/siebner\/commit\/[0-9a-f]{40,64}$/);
 });
 
 test("won't finish a round while someone is missing", async ({ page }) => {

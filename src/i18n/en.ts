@@ -135,9 +135,8 @@ export const en = {
     calm: "Reduced effects",
     calmHint: "No motion, confetti or vibration",
     about: "Games are saved only on this phone. Not affiliated with the makers of Flip 7.",
-    code: "Code on GitHub",
     updated: (date: string) => `Last updated: ${date}`,
-    version: "Version",
+    version: (hash: string) => `Version ${hash}`,
   },
   toast: {
     deleted: "Game deleted",
