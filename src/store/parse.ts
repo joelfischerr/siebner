@@ -8,7 +8,10 @@ const isInt = (v: unknown, min: number, max: number): v is number =>
 
 export function parseEntry(v: unknown): Entry | null {
   if (!isObject(v)) return null;
-  if (v.kind === "bust") return { kind: "bust" };
+  if (v.kind === "bust") {
+    const held = v.held === undefined ? null : parseEntry(v.held);
+    return held && held.kind !== "bust" ? { kind: "bust", held } : { kind: "bust" };
+  }
   if (v.kind === "total") return isInt(v.points, 0, MAX_ROUND) ? { kind: "total", points: v.points } : null;
   if (v.kind !== "cards" || !Array.isArray(v.numbers) || !Array.isArray(v.mods)) return null;
   const numbers = v.numbers as unknown[];

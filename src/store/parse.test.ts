@@ -18,6 +18,12 @@ describe("saved data", () => {
   ])("rejects %s", (_, v) => expect(parseGame(v)).toBeNull());
   it("keeps the finished rounds when only the draft is broken", () =>
     expect(parseGame({ ...good, draft: { a: { kind: "total", points: 999 } } })).toEqual({ ...good, draft: {} }));
+  it("reads busts with and without the cards they cost", () => {
+    const held = { kind: "total", points: 40 };
+    expect(parseEntry({ kind: "bust" })).toEqual({ kind: "bust" });
+    expect(parseEntry({ kind: "bust", held })).toEqual({ kind: "bust", held });
+    expect(parseEntry({ kind: "bust", held: { kind: "total", points: 999 } })).toEqual({ kind: "bust" });
+  });
   it.each([
     [{ kind: "cards", numbers: [5, 5], mods: [] }],
     [{ kind: "cards", numbers: [13], mods: [] }],

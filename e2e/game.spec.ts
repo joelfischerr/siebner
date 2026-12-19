@@ -71,6 +71,26 @@ test("a double tap on Bust never busts the next player", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Leo, no score yet" })).toHaveAttribute("aria-current", "true");
 });
 
+test("shows highlights between rounds and gives cards back after a mistaken bust", async ({ page }) => {
+  await newGame(page, ["Mia", "Leo"]);
+  await page.getByTestId("score").click();
+  await card(page, 12).click();
+  await card(page, 10).click();
+  await page.getByTestId("bust").click();
+  await page.getByRole("button", { name: "Mia, Bust" }).click();
+  await expect(panel(page)).toContainText("22 points gone");
+  await settle(page);
+  await page.getByTestId("bust").click();
+  await expect(panel(page)).toContainText("Mia: 22 points");
+  await page.getByTestId("bust").click();
+  await card(page, 9).click();
+  await settle(page);
+  await next(page).click();
+  const stats = page.getByTestId("highlights");
+  await expect(stats).toContainText(/Best round9.*Leo/);
+  await expect(stats).toContainText(/Costliest bust−22.*Mia/);
+});
+
 test("won't finish a round while someone is missing", async ({ page }) => {
   await newGame(page, ["Mia", "Leo"]);
   await page.getByTestId("score").click();

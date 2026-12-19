@@ -1,7 +1,7 @@
 "use client";
 import { css, keyframes, styled } from "@yak/react";
 import { useEffect, useRef, useState } from "react";
-import { awards, dealer, type Game, hasDraft, standings, tiedLeaders, winner } from "@/domain/game";
+import { dealer, type Game, hasDraft, standings, tiedLeaders, winner } from "@/domain/game";
 import { isFlip7, points } from "@/domain/score";
 import { useLang, useText } from "@/i18n";
 import { clearReveal, markHintSeen, pendingReveal, rematch, useStore } from "@/store/store";
@@ -9,6 +9,7 @@ import { PLAYER_HUES, playerHue } from "@/theme/hues";
 import { color, ease, font } from "@/theme/tokens.yak";
 import { Icon } from "./icons";
 import { buzz, isCalm, useSlide } from "./motion";
+import { Highlights } from "./Highlights";
 import { Rolling } from "./Rolling";
 import { Body, Button, ButtonLink, Disc, Footer, Heading, IconLink, Screen, TopBar } from "./ui";
 
@@ -163,14 +164,6 @@ const Big = styled.h2`
   line-height: 1.2;
   overflow-wrap: anywhere;
 `;
-const Awards = styled.dl`
-  display: grid;
-  gap: 0;
-  margin: 24px 0 0;
-  & > div { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-top: 2px solid ${color.line}; }
-  & dt { color: ${color.inkSoft}; }
-  & dd { min-width: 0; font-weight: 750; text-align: right; overflow-wrap: anywhere; }
-`;
 const Keep = styled.div`
   margin-top: 22px;
   padding: 14px 16px;
@@ -248,7 +241,6 @@ export function GameScreen({ game }: { game: Game }) {
   const shown = revealing ? game.rounds.length - 1 : game.rounds.length;
   const round = game.rounds.length + 1;
   const tied = revealing ? [] : tiedLeaders(game);
-  const prize = champion && awards(game);
 
   return (
     <Screen>
@@ -267,13 +259,7 @@ export function GameScreen({ game }: { game: Game }) {
         {!over && <Meta><span>{t.game.deals(dealer(game).name)}</span><span>{t.game.to(game.target)}</span></Meta>}
         {tied.length > 0 && <Note>{t.game.tie(new Intl.ListFormat(lang).format(tied.map((p) => p.name)))}</Note>}
         <Standings game={game} rounds={shown} />
-        {prize && (
-          <Awards>
-            {prize.best && <div><dt>{t.win.best}</dt><dd>{prize.best.player.name}, {prize.best.points}</dd></div>}
-            {prize.flips && <div><dt>{t.win.flips}</dt><dd>{prize.flips.player.name}, {prize.flips.count}</dd></div>}
-            {prize.busts && <div><dt>{t.win.busts}</dt><dd>{prize.busts.player.name}, {prize.busts.count}</dd></div>}
-          </Awards>
-        )}
+        <Highlights game={game} rounds={shown} />
         {champion && <KeepHint />}
       </Body>
       {celebrate && <Confetti />}

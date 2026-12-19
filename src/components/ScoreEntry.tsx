@@ -3,8 +3,8 @@ import { css, keyframes, styled } from "@yak/react";
 import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { draftComplete, type Game, nextMissing, type Player } from "@/domain/game";
 import {
-  breakdown, type Entry, eraseDigit, FLIP_COUNT, isBlank, isFlip7, type Modifier, MODIFIERS, NUMBERS, points,
-  toggleModifier, toggleNumber, typeDigit,
+  breakdown, type Entry, eraseDigit, FLIP_COUNT, isBlank, isFlip7, lost, type Modifier, MODIFIERS, NUMBERS, points,
+  toggleBust, toggleModifier, toggleNumber, typeDigit,
 } from "@/domain/score";
 import { useText } from "@/i18n";
 import { editEntry, finishRound, showToast, snapshot } from "@/store/store";
@@ -319,7 +319,7 @@ export function ScoreEntry({ game, round, startId }: { game: Game; round: number
 
   function bust() {
     if (tooSoon()) return;
-    edit((e) => (e?.kind === "bust" ? undefined : { kind: "bust" }));
+    edit(toggleBust);
     if (busted) return;
     buzz(35);
     if (upcoming) goTo(upcoming);
@@ -351,7 +351,8 @@ export function ScoreEntry({ game, round, startId }: { game: Game; round: number
     });
 
   let line: string;
-  if (busted) line = t.entry.nothing;
+  const gone = lost(entry);
+  if (busted) line = gone ? t.entry.lost(gone) : t.entry.nothing;
   else if (flip && otherFlip) line = t.entry.flipTaken(otherFlip.name);
   else if (blank) line = mode === "cards" ? t.entry.pick : t.entry.type;
   else if (entry?.kind === "total") line = t.entry.typed;

@@ -1,4 +1,4 @@
-import { type Entry, isBlank, isFlip7, points } from "./score";
+import { type Entry, isBlank, isFlip7, lost, points } from "./score";
 
 export type Player = { id: string; name: string; color: number };
 export type Round = Record<string, Entry>;
@@ -72,14 +72,18 @@ export function nextMissing(players: Player[], round: Round, fromId?: string): P
   return undefined;
 }
 
-export type Awards = {
-  best: { player: Player; points: number } | null;
-  busts: { player: Player; count: number } | null;
+export type Highlights = {
+  best: { player: Player; points: number; round: number } | null;
+  /** Most points a player made up on the leader since their worst moment. */
+  comeback: { player: Player; points: number } | null;
+  /** Most points thrown away by busting. Only known if the cards were entered first. */
+  bustLoss: { player: Player; points: number; round: number } | null;
   flips: { player: Player; count: number } | null;
+  busts: { player: Player; count: number } | null;
 };
 
-/** Counted awards are left out on a tie, because naming one of several would be wrong. */
-export function awards(game: Game): Awards {
+/** Counts are left out on a tie, because naming one of several would be wrong. Otherwise the first to do it keeps it. */
+export function highlights(game: Game): Highlights {
   const most = (test: (e: Entry | undefined) => boolean) => {
     const counts = game.players
       .map((player) => ({ player, count: game.rounds.filter((r) => test(r[player.id])).length }))
@@ -87,12 +91,30 @@ export function awards(game: Game): Awards {
     const [a, b] = counts;
     return a && a.count > 0 && a.count !== b?.count ? a : null;
   };
-  let best: Awards["best"] = null;
-  for (const round of game.rounds) {
+
+  let best: Highlights["best"] = null;
+  let bustLoss: Highlights["bustLoss"] = null;
+  let comeback: Highlights["comeback"] = null;
+  const totals = new Map(game.players.map((p) => [p.id, 0]));
+  const worstGap = new Map(totals);
+
+  game.rounds.forEach((round, i) => {
     for (const player of game.players) {
-      const p = points(round[player.id]);
-      if (p > (best?.points ?? 0)) best = { player, points: p };
+      const entry = round[player.id];
+      const scored = points(entry);
+      const gone = lost(entry);
+      if (scored > (best?.points ?? 0)) best = { player, points: scored, round: i + 1 };
+      if (gone > (bustLoss?.points ?? 0)) bustLoss = { player, points: gone, round: i + 1 };
+      totals.set(player.id, totals.get(player.id)! + scored);
     }
-  }
-  return { best, busts: most((e) => e?.kind === "bust"), flips: most(isFlip7) };
+    const lead = Math.max(...totals.values());
+    for (const player of game.players) {
+      const gap = lead - totals.get(player.id)!;
+      const worst = Math.max(worstGap.get(player.id)!, gap);
+      worstGap.set(player.id, worst);
+      if (worst - gap > (comeback?.points ?? 0)) comeback = { player, points: worst - gap };
+    }
+  });
+
+  return { best, comeback, bustLoss, flips: most(isFlip7), busts: most((e) => e?.kind === "bust") };
 }

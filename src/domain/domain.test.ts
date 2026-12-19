@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { awards, dealer, draftComplete, type Game, nextMissing, standings, tiedLeaders, winner } from "./game";
-import { breakdown, type Entry, eraseDigit, isBlank, MAX_ROUND, type Modifier, points, toggleModifier, toggleNumber, typeDigit } from "./score";
+import { dealer, draftComplete, type Game, highlights, nextMissing, standings, tiedLeaders, winner } from "./game";
+import { breakdown, type Entry, eraseDigit, isBlank, MAX_ROUND, type Modifier, points, toggleBust, toggleModifier, toggleNumber, typeDigit } from "./score";
 
 const cards = (numbers: number[], mods: Modifier[] = []): Entry => ({ kind: "cards", numbers, mods });
 const total = (n: number): Entry => ({ kind: "total", points: n });
@@ -91,10 +91,34 @@ describe("game", () => {
     expect(draftComplete({ ...game(), draft: { a: bust, b: total(0) } })).toBe(false);
     expect(draftComplete({ ...game(), draft: { a: bust, b: total(0), c: cards([1]) } })).toBe(true);
   });
-  it("gives awards, and none when tied", () => {
-    const result = awards(game([bust, bust, cards([0, 1, 2, 3, 4, 5, 6])], [total(80), total(3), bust]));
-    expect(result.best).toMatchObject({ points: 80, player: { id: "a" } });
-    expect(result.busts).toBeNull();
-    expect(result.flips).toMatchObject({ count: 1, player: { id: "c" } });
+  it("finds the best round, and leaves out tied counts", () => {
+    const h = highlights(game([bust, bust, cards([0, 1, 2, 3, 4, 5, 6])], [total(80), total(3), bust]));
+    expect(h.best).toMatchObject({ points: 80, round: 2, player: { id: "a" } });
+    expect(h.busts).toBeNull();
+    expect(h.flips).toMatchObject({ count: 1, player: { id: "c" } });
+  });
+  it("measures a comeback from the worst gap to the leader", () => {
+    // b trails by 60, then by 10, then leads: 60 made up. c only ever falls back.
+    const h = highlights(game([total(60), bust, total(50)], [bust, total(50), bust], [bust, total(20), bust]));
+    expect(h.comeback).toMatchObject({ points: 60, player: { id: "b" } });
+  });
+  it("has no comeback while gaps only grow", () =>
+    expect(highlights(game([total(20), total(10), total(5)], [total(20), total(10), total(5)])).comeback).toBeNull());
+  it("finds the costliest bust, and none when the cards are unknown", () => {
+    const held = toggleBust(cards([12, 10], ["x2"]))!;
+    expect(highlights(game([bust, held, total(90)])).bustLoss).toMatchObject({ points: 44, round: 1, player: { id: "b" } });
+    expect(highlights(game([bust, total(5), total(90)])).bustLoss).toBeNull();
+  });
+  it("has nothing to show before the first round", () =>
+    expect(Object.values(highlights(game())).every((v) => v === null)).toBe(true));
+});
+
+describe("busting", () => {
+  it("scores 0 but gives the cards back when undone", () => {
+    const hand = cards([12, 9]);
+    const busted = toggleBust(hand);
+    expect(points(busted)).toBe(0);
+    expect(toggleBust(busted)).toEqual(hand);
+    expect(toggleBust(toggleBust(undefined))).toBeUndefined();
   });
 });

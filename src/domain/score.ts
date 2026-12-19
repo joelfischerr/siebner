@@ -7,10 +7,12 @@ export const MAX_ROUND = 171;
 
 export type Modifier = (typeof MODIFIERS)[number];
 
-export type Entry =
+export type Scored =
   | { kind: "cards"; numbers: number[]; mods: Modifier[] }
-  | { kind: "total"; points: number }
-  | { kind: "bust" };
+  | { kind: "total"; points: number };
+
+/** A bust remembers what was entered before it, to show what was lost and to undo a mistake. */
+export type Entry = Scored | { kind: "bust"; held?: Scored };
 
 export type Breakdown = {
   sum: number;
@@ -44,6 +46,13 @@ export const points = (entry: Entry | undefined): number => breakdown(entry).tot
 /** Nothing has been entered yet. A typed 0 and a bust both count as entered. */
 export function isBlank(entry: Entry | undefined): boolean {
   return !entry || (entry.kind === "cards" && entry.numbers.length === 0 && entry.mods.length === 0);
+}
+
+export const lost = (entry: Entry | undefined): number => (entry?.kind === "bust" ? points(entry.held) : 0);
+
+export function toggleBust(entry: Entry | undefined): Entry | undefined {
+  if (entry?.kind === "bust") return entry.held;
+  return entry && !isBlank(entry) ? { kind: "bust", held: entry } : { kind: "bust" };
 }
 
 const asCards = (entry: Entry | undefined) =>
