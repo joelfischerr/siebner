@@ -1,18 +1,19 @@
-name: Publish to GitHub Pages
+name: Test and publish
 
 on:
   push:
     branches: [main]
+  # Tested, but not published.
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
+  pages: read
 
 # Let a running deployment finish, and skip any that are outdated by then.
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -26,10 +27,11 @@ jobs:
           node-version: 24
           cache: npm
       - id: pages
+        if: github.event_name != 'pull_request'
         uses: actions/configure-pages@v6
       - run: npm ci
       - run: npm test
-      # The folder the site is served from, such as /siebner. Empty on a custom domain.
+      # The folder the site is served from, such as /siebner. Empty on a custom domain and in pull requests.
       - name: Build
         run: npm run build
         env:
@@ -38,13 +40,18 @@ jobs:
         run: npm run e2e -- --project=chrome
         env:
           NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
-      - uses: actions/upload-pages-artifact@v5
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
         with:
           path: out
 
   deploy:
     needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

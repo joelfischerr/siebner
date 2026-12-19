@@ -1,0 +1,21 @@
+version: 2
+updates:
+  # Small updates arrive together once a week. Major versions get their own pull request.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # Skip releases from the last few days, in case one turns out broken or malicious.
+    cooldown:
+      default-days: 7
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
