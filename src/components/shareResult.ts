@@ -5,6 +5,7 @@ import { color } from "@/theme/tokens.yak";
 import { highlightTiles } from "./Highlights";
 import { initial } from "./ui";
 
+const LINK = "bit.ly/siebner";
 const W = 1080;
 const PAD = 72;
 const STAGE = 470;
@@ -126,7 +127,8 @@ async function drawResult(game: Game, t: Texts, date: string): Promise<Blob> {
     box(x, y, 46, 62, 10, numberHue([3, 4, 5, 11, 9, 10, 7][i]!), 4);
     text(letter, x + 23, y + 44, display(32), color.card, "center");
   });
-  text(t.tagline, W - PAD, height - 70, body(28), color.inkSoft, "right", 520);
+  text(LINK, W - PAD, height - 78, display(38), color.teal, "right");
+  text(t.tagline, W - PAD, height - 38, body(26), color.inkSoft, "right", 520);
 
   // Not toBlob: the browser may put that off, and the share sheet has to open soon after the tap.
   const data = canvas.toDataURL("image/png").split(",")[1];
