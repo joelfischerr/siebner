@@ -137,6 +137,9 @@ export const de: Texts = {
     calm: "Weniger Effekte",
     calmHint: "Ohne Bewegung, Konfetti und Vibration",
     about: "Spiele werden nur auf diesem Handy gespeichert. Keine Verbindung zu den Machern von Flip 7.",
+    code: "Code auf GitHub",
+    updated: (date) => `Zuletzt aktualisiert: ${date}`,
+    version: "Version",
   },
   toast: {
     deleted: "Spiel gelöscht",

@@ -1,7 +1,7 @@
 "use client";
 import { css, styled } from "@yak/react";
 import { BackButton, Body, Screen, Switcher, TopBar } from "@/components/ui";
-import { useText } from "@/i18n";
+import { useLang, useText } from "@/i18n";
 import { type Settings, updateSettings, useStore } from "@/store/store";
 import { color, ease } from "@/theme/tokens.yak";
 
@@ -44,6 +44,34 @@ const Track = styled.span`
   [aria-checked="true"] &::after { transform: translateX(24px); background: ${color.card}; }
 `;
 const About = styled.p`margin-top: 20px; font-size: 14px; color: ${color.inkSoft};`;
+const Version = styled.p`
+  margin-top: 12px;
+  font-size: 14px;
+  color: ${color.inkSoft};
+  & a { display: inline-block; padding: 12px 0; font-weight: 750; color: ${color.teal}; text-decoration: underline; text-underline-offset: 3px; }
+`;
+
+const REPO = "https://github.com/joelfischerr/siebner";
+const HASH = process.env.COMMIT_HASH;
+const UPDATED = process.env.COMMIT_DATE;
+
+function AppVersion() {
+  const t = useText();
+  const lang = useLang() === "de" ? "de-CH" : "en-GB";
+  return (
+    <Version>
+      <a href={REPO} target="_blank" rel="noopener">{t.prefs.code}</a>
+      {HASH && UPDATED && (
+        <>
+          <br />
+          {t.prefs.updated(new Intl.DateTimeFormat(lang, { dateStyle: "medium", timeStyle: "short" }).format(new Date(UPDATED)))}
+          <br />
+          {t.prefs.version} <a href={`${REPO}/commit/${HASH}`} target="_blank" rel="noopener">{HASH.slice(0, 7)}</a>
+        </>
+      )}
+    </Version>
+  );
+}
 
 function Toggle({ title, hint, on, onChange }: { title: string; hint: string; on: boolean; onChange: (v: boolean) => void }) {
   return (
@@ -71,6 +99,7 @@ export default function SettingsPage() {
         <Toggle title={t.prefs.awake} hint={t.prefs.awakeHint} on={awake} onChange={(v) => updateSettings({ awake: v })} />
         <Toggle title={t.prefs.calm} hint={t.prefs.calmHint} on={calm} onChange={(v) => updateSettings({ calm: v })} />
         <About>{t.prefs.about}</About>
+        <AppVersion />
       </Body>
     </Screen>
   );
