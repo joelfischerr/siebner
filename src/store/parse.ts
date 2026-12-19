@@ -39,7 +39,7 @@ export function parseGame(v: unknown): Game | null {
   const players: Player[] = [];
   for (const p of v.players as unknown[]) {
     if (!isObject(p) || typeof p.id !== "string" || typeof p.name !== "string") return null;
-    players.push({ id: p.id, name: p.name, color: isInt(p.color, 0, 99) ? p.color : 0 });
+    players.push({ id: p.id, name: p.name, color: isInt(p.color, 0, 99) ? p.color : 0, ...(p.alias === true && { alias: true }) });
   }
   if (new Set(players.map((p) => p.id)).size !== players.length) return null;
   const rounds: Round[] = [];

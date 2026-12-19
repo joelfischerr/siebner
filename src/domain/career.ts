@@ -21,8 +21,8 @@ export type Career = {
 /** Names are all that links a player from one game to the next, so capitals and spaces don't matter. */
 export const nameKey = (name: string) => name.trim().replace(/\s+/g, " ").toLowerCase();
 
-/** "Player 2" is a different person every evening. */
-const isPlaceholder = (key: string) => /^(player|person) \d+$/.test(key);
+/** Whoever got a made-up name is a different person every evening. Older games used "Player 2". */
+export const isPlaceholder = (p: Player) => !!p.alias || /^(player|person) \d+$/.test(nameKey(p.name));
 
 /** Adds up every finished game. Expects the newest game first, so the latest spelling and colour win. */
 export function careers(games: Game[]): Career[] {
@@ -33,7 +33,7 @@ export function careers(games: Game[]): Career[] {
     if (!champion) continue;
     const rows = standings(game).map((s) => ({ ...s, key: nameKey(s.player.name) }));
     // Two people with the same name in one game can't be told apart, so neither is counted.
-    const known = rows.filter((r) => !isPlaceholder(r.key) && rows.filter((o) => o.key === r.key).length === 1);
+    const known = rows.filter((r) => !isPlaceholder(r.player) && rows.filter((o) => o.key === r.key).length === 1);
 
     for (const { player, total, key } of known) {
       let c = all.get(key);

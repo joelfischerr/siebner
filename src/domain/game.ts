@@ -1,6 +1,7 @@
 import { type Entry, isBlank, isFlip7, lost, points } from "./score";
 
-export type Player = { id: string; name: string; color: number };
+/** alias marks a made-up name, given to someone who didn't enter their own. */
+export type Player = { id: string; name: string; color: number; alias?: true };
 export type Round = Record<string, Entry>;
 
 export type Game = {
@@ -19,6 +20,7 @@ export type Standing = { player: Player; total: number; rank: number; last: Entr
 
 export const MIN_PLAYERS = 2;
 export const MAX_PLAYERS = 18;
+export const NAME_LENGTH = 16;
 export const DEFAULT_TARGET = 200;
 
 export function totalOf(game: Game, playerId: string, rounds = game.rounds.length): number {

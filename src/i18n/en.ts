@@ -19,6 +19,14 @@ export const en = {
     players: "Players",
     order: "In seating order. The first player deals first.",
     name: (n: number) => `Player ${n}`,
+    /** Given to anyone who doesn't enter a name. At most 16 characters. */
+    pseudonyms: [
+      "Banana Bandit", "Bluff Muffin", "Captain Bust", "Captain Crumbs", "Card Shark", "Cosmic Pickle",
+      "Disco Potato", "Dizzy Penguin", "Double Trouble", "Flip Flop", "Funky Ferret", "Groovy Goose",
+      "Jazzy Llama", "Lucky Duck", "Moon Moose", "Risky Biscuit", "Rogue Radish", "Salty Pretzel",
+      "Sneaky Waffle", "Spicy Pigeon", "Thunder Turnip", "Turbo Snail", "Velvet Walrus", "Wild Noodle",
+      "Wobbly Wombat", "Zesty Yeti",
+    ],
     add: "Add player",
     remove: (name: string) => `Remove ${name}`,
     color: (name: string) => `Change colour for ${name}`,

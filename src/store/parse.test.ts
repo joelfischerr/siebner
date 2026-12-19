@@ -10,6 +10,10 @@ const good = {
 
 describe("saved data", () => {
   it("round-trips a valid game", () => expect(parseGame(JSON.parse(JSON.stringify(good)))).toEqual(good));
+  it("remembers which names were made up", () => {
+    const players = [{ ...good.players[0], alias: true }, good.players[1]];
+    expect(parseGame({ ...good, players })).toEqual({ ...good, players });
+  });
   it.each([
     ["nothing", null],
     ["one player", { ...good, players: good.players.slice(0, 1) }],

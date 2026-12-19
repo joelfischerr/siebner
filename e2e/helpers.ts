@@ -11,7 +11,7 @@ export async function newGame(page: Page, names: string[]) {
   await page.goto("./");
   await page.getByTestId("new").click();
   for (let i = 3; i < names.length; i++) await page.getByRole("button", { name: "Add player" }).click();
-  for (let i = names.length; i < 3; i++) await page.getByRole("button", { name: "Remove Player 3" }).click();
+  for (let i = names.length; i < 3; i++) await page.getByRole("listitem").nth(2).getByRole("button", { name: /^Remove/ }).click();
   for (const [i, name] of names.entries()) await page.getByLabel(`Player ${i + 1}`, { exact: true }).fill(name);
   await page.getByTestId("start").click();
   await expect(page.getByTestId("score")).toBeVisible();

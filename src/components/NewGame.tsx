@@ -2,7 +2,8 @@
 import { styled } from "@yak/react";
 import { type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { DEFAULT_TARGET, type Game, MAX_PLAYERS, MIN_PLAYERS, type Player } from "@/domain/game";
+import { isPlaceholder } from "@/domain/career";
+import { DEFAULT_TARGET, type Game, MAX_PLAYERS, MIN_PLAYERS, NAME_LENGTH, type Player } from "@/domain/game";
 import { useText } from "@/i18n";
 import { newId } from "@/store/store";
 import { PLAYER_HUES, playerHue } from "@/theme/hues";
@@ -12,7 +13,6 @@ import { isCalm } from "./motion";
 import { BackButton, Body, Button, Footer, Heading, IconButton, initial, Screen, TopBar } from "./ui";
 
 const ROW = 60;
-const NAME_LENGTH = 16;
 const TARGET_STEP = 50;
 
 const Order = styled.p`margin: 2px 0 12px; font-size: 14px; color: ${color.inkSoft};`;
@@ -127,14 +127,25 @@ const freeColor = (taken: number[]) => {
   return free === -1 ? taken.length % PLAYER_HUES.length : free;
 };
 
-const seat = (players: Player[], name = ""): Player => ({ id: newId(), name, color: freeColor(players.map((p) => p.color)) });
+/** fallback is the made-up name used if none is entered. */
+type Seat = { id: string; name: string; color: number; fallback: string };
+
+function pickFallback(seats: Seat[], pseudonyms: string[]) {
+  const free = pseudonyms.filter((n) => !seats.some((s) => s.fallback === n || s.name.trim() === n));
+  return free[Math.floor(Math.random() * free.length)]!;
+}
+
+const seat = (seats: Seat[], pseudonyms: string[], name = "", hue = freeColor(seats.map((s) => s.color))): Seat =>
+  ({ id: newId(), name, color: hue, fallback: pickFallback(seats, pseudonyms) });
 
 export function NewGame({ games, onStart }: { games: Game[]; onStart: (players: Player[], target: number) => void }) {
   const t = useText();
-  const [players, setPlayers] = useState<Player[]>(() => {
-    if (games[0]) return games[0].players.map((p) => ({ ...p, id: newId() }));
-    let list: Player[] = [];
-    for (let i = 0; i < 3; i++) list = [...list, seat(list)];
+  const { pseudonyms } = t.setup;
+  const [players, setPlayers] = useState<Seat[]>(() => {
+    const list: Seat[] = [];
+    // The same people as last time. Anyone without a real name gets a new made-up one.
+    for (const p of games[0]?.players ?? []) list.push(seat(list, pseudonyms, isPlaceholder(p) ? "" : p.name, p.color));
+    while (list.length < (games[0] ? MIN_PLAYERS : 3)) list.push(seat(list, pseudonyms));
     return list;
   });
   const [target, setTarget] = useState(games[0]?.target ?? DEFAULT_TARGET);
@@ -145,19 +156,19 @@ export function NewGame({ games, onStart }: { games: Game[]; onStart: (players: 
   const started = useRef(false);
 
   const names = new Set(players.map((p) => p.name.trim().toLowerCase()));
-  const recent = [...new Set(games.flatMap((g) => g.players.map((p) => p.name)))]
+  const recent = [...new Set(games.flatMap((g) => g.players.filter((p) => !isPlaceholder(p)).map((p) => p.name)))]
     .filter((n) => !names.has(n.trim().toLowerCase()))
     .slice(0, 12);
-  const label = (p: Player, i: number) => p.name.trim() || t.setup.name(i + 1);
+  const label = (p: Seat) => p.name.trim() || p.fallback;
 
-  const change = (id: string, patch: Partial<Player>) =>
+  const change = (id: string, patch: Partial<Seat>) =>
     setPlayers((all) => all.map((p) => (p.id === id ? { ...p, ...patch } : p)));
 
   const fields = () => [...(list.current?.querySelectorAll("input") ?? [])];
 
   function add() {
     // Focus has to happen inside the tap, or iOS won't open the keyboard.
-    flushSync(() => setPlayers((all) => (all.length < MAX_PLAYERS ? [...all, seat(all)] : all)));
+    flushSync(() => setPlayers((all) => (all.length < MAX_PLAYERS ? [...all, seat(all, pseudonyms)] : all)));
     fields().at(-1)?.focus();
   }
 
@@ -165,11 +176,11 @@ export function NewGame({ games, onStart }: { games: Game[]; onStart: (players: 
     setPlayers((all) => {
       const gap = all.findIndex((p) => !p.name.trim());
       if (gap >= 0) return all.map((p, i) => (i === gap ? { ...p, name } : p));
-      return all.length < MAX_PLAYERS ? [...all, seat(all, name)] : all;
+      return all.length < MAX_PLAYERS ? [...all, seat(all, pseudonyms, name)] : all;
     });
   }
 
-  function cycleColor(p: Player) {
+  function cycleColor(p: Seat) {
     const taken = new Set(players.filter((o) => o.id !== p.id).map((o) => o.color));
     for (let step = 1; step <= PLAYER_HUES.length; step++) {
       const next = (p.color + step) % PLAYER_HUES.length;
@@ -265,7 +276,7 @@ export function NewGame({ games, onStart }: { games: Game[]; onStart: (players: 
             <Row key={p.id} data-id={p.id} data-drag={drag?.id === p.id || undefined}
               data-shift={(drag && drag.id !== p.id) || undefined} style={{ transform: shift(i) }}>
               <RowBox>
-                <Grip type="button" aria-label={t.setup.move(label(p, i))}
+                <Grip type="button" aria-label={t.setup.move(label(p))}
                   onPointerDown={(e) => grab(e, i)}
                   onPointerMove={(e) => { if (live.current?.pointer === e.pointerId) live.current.y = e.clientY; }}
                   onPointerUp={drop} onPointerCancel={drop}
@@ -279,13 +290,13 @@ export function NewGame({ games, onStart }: { games: Game[]; onStart: (players: 
                   }}>
                   <Icon name="grip" size={20} />
                 </Grip>
-                <Colour type="button" aria-label={t.setup.color(label(p, i))} onClick={() => cycleColor(p)}>
-                  <span style={{ background: playerHue(p.color) }}>{initial(p.name || String(i + 1))}</span>
+                <Colour type="button" aria-label={t.setup.color(label(p))} onClick={() => cycleColor(p)}>
+                  <span style={{ background: playerHue(p.color) }}>{initial(label(p))}</span>
                 </Colour>
-                <Field value={p.name} placeholder={t.setup.name(i + 1)} aria-label={t.setup.name(i + 1)} maxLength={NAME_LENGTH}
+                <Field value={p.name} placeholder={p.fallback} aria-label={t.setup.name(i + 1)} maxLength={NAME_LENGTH}
                   autoComplete="off" autoCorrect="off" autoCapitalize="words" spellCheck={false} enterKeyHint="next"
                   onChange={(e) => change(p.id, { name: e.target.value })} onKeyDown={(e) => onEnter(e, i)} />
-                <IconButton type="button" aria-label={t.setup.remove(label(p, i))} disabled={players.length <= MIN_PLAYERS}
+                <IconButton type="button" aria-label={t.setup.remove(label(p))} disabled={players.length <= MIN_PLAYERS}
                   onClick={() => setPlayers((all) => (all.length > MIN_PLAYERS ? all.filter((o) => o.id !== p.id) : all))}>
                   <Icon name="close" size={18} />
                 </IconButton>
@@ -315,7 +326,7 @@ export function NewGame({ games, onStart }: { games: Game[]; onStart: (players: 
         <Button grow data-testid="start" onClick={() => {
           if (started.current) return;
           started.current = true;
-          onStart(players.map((p, i) => ({ ...p, name: label(p, i) })), target);
+          onStart(players.map((p) => ({ id: p.id, name: label(p), color: p.color, ...(!p.name.trim() && { alias: true }) })), target);
         }}>{t.setup.start}</Button>
       </Footer>
     </Screen>

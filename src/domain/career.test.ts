@@ -28,6 +28,12 @@ describe("careers", () => {
     const names = careers([game(["Mia", "Player 2", "Leo", "leo"], [total(171), bust, bust, bust], [total(40), bust, bust, bust])]).map((c) => c.name);
     expect(names).toEqual(["Mia"]);
   });
+  it("leaves out made-up names, but not someone who typed the same one", () => {
+    const g = game(["Disco Potato", "Leo"], [total(171), bust], [total(40), bust]);
+    expect(careers([g]).map((c) => c.name)).toEqual(["Disco Potato", "Leo"]);
+    g.players[0]!.alias = true;
+    expect(careers([g]).map((c) => c.name)).toEqual(["Leo"]);
+  });
   it("counts a draw as neither ahead nor behind", () => {
     const list = careers([game(["Mia", "Leo", "Zoë"], [total(171), total(20), total(20)], [total(40), bust, bust])]);
     expect(list.find((c) => c.name === "Leo")!.rivals.find((r) => r.name === "Zoë")).toMatchObject({ ahead: 0, behind: 0 });

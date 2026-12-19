@@ -21,6 +21,14 @@ export const de: Texts = {
     players: "Wer spielt mit?",
     order: "In Sitzreihenfolge. Wer oben steht, gibt zuerst.",
     name: (n) => `Person ${n}`,
+    /** Given to anyone who doesn't enter a name. At most 16 characters. */
+    pseudonyms: [
+      "Blitz-Dackel", "Chaos-Keks", "Disco-Kartoffel", "Donner-Distel", "Flotte Nudel", "Freche Gurke",
+      "Funky Fondue", "Glitzer-Gnu", "Glückspilz", "Jodel-Yeti", "Kartenhai", "Käpt'n Bust",
+      "Knallerbse", "Krasse Kresse", "Lässiges Lama", "Mondkuh", "Party-Pinguin", "Raclette-Rakete",
+      "Risiko-Rübe", "Rösti-Rambo", "Salzbrezel", "Schlaue Socke", "Turbo-Schnecke", "Wackelpudding",
+      "Wilde Waffel", "Zockersocke",
+    ],
     add: "Person hinzufügen",
     remove: (name) => `${name} entfernen`,
     color: (name) => `Farbe von ${name} ändern`,

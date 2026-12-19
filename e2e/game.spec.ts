@@ -123,6 +123,23 @@ test("shares the result as a picture, or saves it when sharing isn't possible", 
   expect((await download).suggestedFilename()).toMatch(/^siebner-\d{4}-\d\d-\d\d\.png$/);
 });
 
+test("gives nameless players a pseudonym that stays out of the stats", async ({ page }) => {
+  await page.goto("./new/");
+  await page.getByLabel("Player 1", { exact: true }).fill("Mia");
+  const fields = page.getByRole("listitem").getByRole("textbox");
+  const made = await Promise.all([1, 2].map(async (i) => (await fields.nth(i).getAttribute("placeholder"))!));
+  expect(new Set(made).size).toBe(2);
+  await page.getByTestId("start").click();
+  for (const name of made) await expect(page.getByText(name, { exact: true })).toBeVisible();
+  await round(page, [171, 10, 10]);
+  await round(page, [40, 10, 10]);
+  await page.goto("./stats/");
+  await expect(page.getByRole("listitem")).toHaveCount(1);
+  await page.goto("./new/");
+  await expect(fields.nth(0)).toHaveValue("Mia");
+  await expect(fields.nth(1)).toHaveValue("");
+});
+
 test("won't finish a round while someone is missing", async ({ page }) => {
   await newGame(page, ["Mia", "Leo"]);
   await page.getByTestId("score").click();
