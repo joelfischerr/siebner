@@ -32,6 +32,11 @@ self.addEventListener("activate", (e) => {
   );
 });
 
+// Sent by the update button. Until then, or until the app is fully closed, the old version stays in charge.
+self.addEventListener("message", (e) => {
+  if (e.data === "update") self.skipWaiting();
+});
+
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   // Next checks links with HEAD before preloading them, so answer those from the cache as well.

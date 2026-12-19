@@ -7,6 +7,7 @@ import { Body, ButtonLink, Footer, Heading, IconLink, Screen } from "@/component
 import { type Game, standings, winner } from "@/domain/game";
 import { useText } from "@/i18n";
 import { openGame, useStore } from "@/store/store";
+import { applyUpdate, useUpdateReady } from "@/store/update";
 import { numberHue } from "@/theme/hues";
 import { color, ease, font } from "@/theme/tokens.yak";
 
@@ -16,8 +17,20 @@ const flipIn = keyframes`
 `;
 const Corner = styled.div`
   display: flex;
+  align-items: center;
   justify-content: flex-end;
-  padding: env(safe-area-inset-top) 8px 0;
+  padding: calc(4px + env(safe-area-inset-top)) 8px 0 16px;
+`;
+const Update = styled.button`
+  margin-right: auto;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 2px solid ${color.ink};
+  border-radius: 20px;
+  background: ${color.gold};
+  font-size: 14px;
+  font-weight: 800;
+  &:active { transform: scale(0.96); }
 `;
 const Word = styled.h1`
   display: grid;
@@ -97,6 +110,7 @@ function ResumeCard({ game }: { game: Game }) {
 export default function Home() {
   const store = useStore();
   const t = useText();
+  const updateReady = useUpdateReady();
   if (!store) return <Screen />;
   const open = store.games
     .filter((g) => !winner(g))
@@ -104,7 +118,10 @@ export default function Home() {
   const others = store.games.filter((g) => g !== open);
   return (
     <Screen>
-      <Corner><IconLink href="/settings/" aria-label={t.settings}><Icon name="gear" /></IconLink></Corner>
+      <Corner>
+        {updateReady && <Update type="button" onClick={applyUpdate}>{t.home.update}</Update>}
+        <IconLink href="/settings/" aria-label={t.settings}><Icon name="gear" /></IconLink>
+      </Corner>
       <Body>
         <Intro $alone={store.games.length === 0}>
         <Word aria-label="Siebner">

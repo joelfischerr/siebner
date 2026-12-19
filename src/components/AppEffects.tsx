@@ -3,6 +3,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect } from "react";
 import { useLang } from "@/i18n";
 import { useStore } from "@/store/store";
+import { watchForUpdates } from "@/store/update";
 
 export function AppEffects() {
   const lang = useLang();
@@ -22,11 +23,10 @@ export function AppEffects() {
     // iOS only applies :active styles once a touch listener exists.
     const noop = () => {};
     document.addEventListener("touchstart", noop, { passive: true });
-    if (process.env.NODE_ENV === "production") {
-      void navigator.serviceWorker?.register(`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/sw.js`).catch(() => {});
-    }
     return () => document.removeEventListener("touchstart", noop);
   }, []);
+
+  useEffect(watchForUpdates, []);
 
   useEffect(() => {
     if (!awake || !("wakeLock" in navigator)) return;

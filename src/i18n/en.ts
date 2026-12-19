@@ -5,6 +5,7 @@ export const en = {
   home: {
     resume: "Keep playing",
     fresh: "New game",
+    update: "Load new version",
     past: "Past games",
     all: "All games",
     round: (n: number) => `Round ${n}`,

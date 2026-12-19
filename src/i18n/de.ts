@@ -7,6 +7,7 @@ export const de: Texts = {
   home: {
     resume: "Weiterspielen",
     fresh: "Neues Spiel",
+    update: "Neue Version laden",
     past: "Letzte Spiele",
     all: "Alle Spiele",
     round: (n) => `Runde ${n}`,
