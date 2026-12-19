@@ -5,7 +5,8 @@ import { createServer } from "node:http";
 import { networkInterfaces } from "node:os";
 import { extname, join, resolve } from "node:path";
 
-const root = resolve("out");
+const root = resolve(process.env.OUT_DIR ?? "out");
+const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const port = Number(process.env.PORT ?? 4173);
 const lan = process.argv.includes("--lan");
 const types = {
@@ -16,7 +17,8 @@ const types = {
 createServer(async (req, res) => {
   try {
     const path = decodeURIComponent(new URL(req.url, "http://x").pathname);
-    let file = resolve(join(root, path));
+    if (!path.startsWith(`${base}/`)) throw new Error("outside base path");
+    let file = resolve(join(root, path.slice(base.length)));
     if (file !== root && !file.startsWith(root + "/")) throw new Error("outside root");
     if ((await stat(file)).isDirectory()) {
       if (!path.endsWith("/")) return res.writeHead(308, { location: `${path}/` }).end();
@@ -29,10 +31,10 @@ createServer(async (req, res) => {
     res.writeHead(404, { "content-type": "text/plain" }).end("Not found");
   }
 }).listen(port, lan ? "0.0.0.0" : "127.0.0.1", () => {
-  console.log(`http://localhost:${port}`);
+  console.log(`http://localhost:${port}${base}/`);
   if (lan) {
     for (const net of Object.values(networkInterfaces()).flat()) {
-      if (net.family === "IPv4" && !net.internal) console.log(`http://${net.address}:${port}`);
+      if (net.family === "IPv4" && !net.internal) console.log(`http://${net.address}:${port}${base}/`);
     }
   }
 });

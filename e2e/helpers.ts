@@ -8,7 +8,7 @@ export const panel = (page: Page) => page.getByTestId("panel");
 export const settle = (page: Page) => page.waitForTimeout(370);
 
 export async function newGame(page: Page, names: string[]) {
-  await page.goto("/");
+  await page.goto("./");
   await page.getByTestId("new").click();
   for (let i = 3; i < names.length; i++) await page.getByRole("button", { name: "Add player" }).click();
   for (let i = names.length; i < 3; i++) await page.getByRole("button", { name: "Remove Player 3" }).click();

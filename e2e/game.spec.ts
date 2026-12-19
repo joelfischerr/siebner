@@ -49,7 +49,7 @@ test("keeps a half-entered round after a reload", async ({ page }) => {
   await page.reload();
   await page.getByRole("button", { name: /^Mia, 21 points/ }).click();
   await expect(card(page, 12)).toHaveAttribute("aria-pressed", "true");
-  await page.goto("/");
+  await page.goto("./");
   await page.getByTestId("resume").click();
   await expect(page.getByTestId("score")).toHaveText("Continue round 1");
 });
@@ -95,7 +95,7 @@ test("adds finished games up into player stats", async ({ page }) => {
   await newGame(page, ["Mia", "Leo"]);
   await round(page, [150, "bust"]);
   await round(page, [60, 20]);
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("link", { name: "Player stats" }).click();
   await page.getByRole("link", { name: /Mia.*1 game, 105.0 per round.*1 win/ }).click();
   await expect(page.getByRole("heading", { name: "Mia" })).toBeVisible();
@@ -163,7 +163,7 @@ test("corrects an old round, reopens the game, and undoes it", async ({ page }) 
 
 test("deletes a game and brings it back", async ({ page }) => {
   await newGame(page, ["Mia", "Leo"]);
-  await page.goto("/history/");
+  await page.goto("./history/");
   await page.getByRole("button", { name: /^Delete the game/ }).click();
   await expect(page.getByText("No games yet.")).toBeVisible();
   expect(await saved(page)).toHaveLength(0);
@@ -173,7 +173,7 @@ test("deletes a game and brings it back", async ({ page }) => {
 });
 
 test("reorders players by dragging and by keyboard", async ({ page }) => {
-  await page.goto("/new/");
+  await page.goto("./new/");
   for (const [i, n] of ["Mia", "Leo", "Zoë"].entries()) await page.getByLabel(`Player ${i + 1}`, { exact: true }).fill(n);
   const names = () => page.locator("li input").evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value));
   const grip = (await page.getByRole("button", { name: /^Move Mia/ }).boundingBox())!;
@@ -203,14 +203,14 @@ test("ignores damaged saved data", async ({ page }) => {
     localStorage.setItem("siebner:1:game:y", JSON.stringify({ id: "y", players: [] }));
     localStorage.setItem("siebner:1:meta", "[]");
   });
-  await page.goto("/");
+  await page.goto("./");
   await expect(page.getByTestId("new")).toBeVisible();
 });
 
 test.describe("German phone", () => {
   test.use({ locale: "de-CH" });
   test("starts in German and can switch to English", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("./");
     await expect(page.getByTestId("new")).toHaveText("Neues Spiel");
     await expect(page.locator("html")).toHaveAttribute("lang", "de");
     await page.getByRole("link", { name: "Einstellungen" }).click();
@@ -222,7 +222,7 @@ test.describe("German phone", () => {
 
 test("works offline after the first visit", async ({ page, context, browserName }) => {
   test.skip(browserName === "webkit", "Playwright's WebKit does not run service workers offline");
-  await page.goto("/");
+  await page.goto("./");
   await page.evaluate(() => navigator.serviceWorker.ready);
   await context.setOffline(true);
   await page.reload();
@@ -231,6 +231,6 @@ test("works offline after the first visit", async ({ page, context, browserName 
   await card(page, 8).click();
   await page.reload();
   await expect(page.getByRole("button", { name: /^Mia, 8 points/ })).toBeVisible();
-  await page.goto("/settings");
+  await page.goto("./settings");
   await expect(page.getByRole("switch").first()).toBeVisible();
 });

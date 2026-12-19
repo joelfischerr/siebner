@@ -22,7 +22,9 @@ export function AppEffects() {
     // iOS only applies :active styles once a touch listener exists.
     const noop = () => {};
     document.addEventListener("touchstart", noop, { passive: true });
-    if (process.env.NODE_ENV === "production") void navigator.serviceWorker?.register("/sw.js").catch(() => {});
+    if (process.env.NODE_ENV === "production") {
+      void navigator.serviceWorker?.register(`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/sw.js`).catch(() => {});
+    }
     return () => document.removeEventListener("touchstart", noop);
   }, []);
 

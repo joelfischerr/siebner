@@ -14,10 +14,11 @@ const hash = createHash("sha256");
 for (const f of files) hash.update(f).update(await readFile(join(out, f)));
 
 // Hosts often redirect /new/index.html to /new/, and redirected responses can't answer a navigation.
-const urls = files.map((f) => "/" + (f.endsWith("index.html") ? f.slice(0, -"index.html".length) : f));
+const urls = files.map((f) => (f.endsWith("index.html") ? f.slice(0, -"index.html".length) : f));
 
 await writeFile(join(out, "sw.js"), `const CACHE = "siebner-${hash.digest("hex").slice(0, 12)}";
-const URLS = ${JSON.stringify(urls)};
+// Relative to this file, so the site can live in any folder.
+const URLS = ${JSON.stringify(urls)}.map((u) => new URL("./" + u, self.location).href);
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(URLS.map((u) => new Request(u, { cache: "reload" })))));
