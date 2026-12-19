@@ -1,10 +1,12 @@
 "use client";
 import { styled } from "@yak/react";
 import Link from "next/link";
+import { useState } from "react";
 import { type Game, standings, winner } from "@/domain/game";
 import { useDate, useText } from "@/i18n";
 import { deleteGame, openGame } from "@/store/store";
 import { color } from "@/theme/tokens.yak";
+import { ConfirmDelete } from "./ConfirmDelete";
 import { Icon } from "./icons";
 import { IconButton } from "./ui";
 
@@ -29,7 +31,9 @@ const Sub = styled.div`font-size: 13.5px; color: ${color.inkSoft}; overflow: hid
 export function GameList({ games, removable }: { games: Game[]; removable?: boolean }) {
   const t = useText();
   const date = useDate();
+  const [asking, setAsking] = useState<Game | null>(null);
   return (
+    <>
     <List>
       {games.map((g) => {
         const top = standings(g)[0]!;
@@ -40,7 +44,7 @@ export function GameList({ games, removable }: { games: Game[]; removable?: bool
               <Sub>{date(g.createdAt)}, {g.players.map((p) => p.name).join(", ")}</Sub>
             </Open>
             {removable && (
-              <IconButton type="button" aria-label={t.history.remove(date(g.createdAt))} onClick={() => deleteGame(g.id)}>
+              <IconButton type="button" aria-label={t.history.remove(date(g.createdAt))} onClick={() => setAsking(g)}>
                 <Icon name="trash" size={20} />
               </IconButton>
             )}
@@ -48,5 +52,10 @@ export function GameList({ games, removable }: { games: Game[]; removable?: bool
         );
       })}
     </List>
+    {asking && (
+      <ConfirmDelete game={asking} onCancel={() => setAsking(null)}
+        onDelete={() => { setAsking(null); deleteGame(asking.id); }} />
+    )}
+    </>
   );
 }

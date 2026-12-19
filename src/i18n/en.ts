@@ -125,6 +125,9 @@ export const en = {
     title: "All games",
     empty: "No games yet.",
     remove: (date: string) => `Delete the game from ${date}`,
+    ask: "Delete this game?",
+    confirm: "Delete",
+    cancel: "Cancel",
   },
   prefs: {
     title: "Settings",

@@ -127,6 +127,9 @@ export const de: Texts = {
     title: "Alle Spiele",
     empty: "Noch keine Spiele.",
     remove: (date) => `Spiel vom ${date} löschen`,
+    ask: "Dieses Spiel löschen?",
+    confirm: "Löschen",
+    cancel: "Abbrechen",
   },
   prefs: {
     title: "Einstellungen",

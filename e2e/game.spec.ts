@@ -184,10 +184,24 @@ test("corrects an old round, reopens the game, and undoes it", async ({ page }) 
   await expect(page.getByTestId("winner")).toContainText("Mia wins!");
 });
 
-test("deletes a game and brings it back", async ({ page }) => {
+test("asks before deleting a game, then can bring it back", async ({ page }) => {
   await newGame(page, ["Mia", "Leo"]);
   await page.goto("./history/");
-  await page.getByRole("button", { name: /^Delete the game/ }).click();
+  const bin = page.getByRole("button", { name: /^Delete the game/ });
+  const dialog = page.getByRole("dialog", { name: "Delete this game?" });
+  await bin.click();
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(dialog).toBeHidden();
+  await bin.click();
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await bin.click();
+  await page.mouse.click(10, 10);
+  await expect(dialog).toBeHidden();
+  expect(await saved(page)).toHaveLength(1);
+  await bin.click();
+  await dialog.getByRole("button", { name: "Delete" }).click();
   await expect(page.getByText("No games yet.")).toBeVisible();
   expect(await saved(page)).toHaveLength(0);
   await page.getByRole("button", { name: "Undo" }).click();
