@@ -24,7 +24,9 @@ async function drawResult(game: Game, t: Texts, date: string): Promise<Blob> {
   const styles = getComputedStyle(document.documentElement);
   const display = (px: number) => `400 ${px}px ${styles.getPropertyValue("--font-display")}, sans-serif`;
   const body = (px: number, weight = 600) => `${weight} ${px}px ${styles.getPropertyValue("--font-body")}, sans-serif`;
-  await Promise.all([document.fonts.load(display(40)), document.fonts.load(body(40))]);
+  // The winner screen already uses both fonts. Not fonts.load: it fails if any font in the list is missing,
+  // and the list ends with a fallback built on Arial, which Android and Linux don't have.
+  await document.fonts.ready;
 
   const canvas = document.createElement("canvas");
   canvas.width = W;
