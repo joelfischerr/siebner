@@ -67,6 +67,19 @@ const ResumeTop = styled.div`
 `;
 const Section = styled.div`display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;`;
 const All = styled(Link)`padding: 12px 0; font-size: 15px; font-weight: 750; color: ${color.teal}; text-decoration: underline; text-underline-offset: 3px;`;
+const StatsLink = styled(Link)`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 54px;
+  margin-top: 14px;
+  padding: 0 14px;
+  border: 2px solid ${color.ink};
+  border-radius: 14px;
+  background: ${color.card};
+  font-weight: 800;
+  &:active { transform: scale(0.98); }
+`;
 
 function ResumeCard({ game }: { game: Game }) {
   const t = useText();
@@ -106,6 +119,7 @@ export default function Home() {
           <section>
             <Section><Heading>{t.home.past}</Heading><All href="/history/">{t.home.all}</All></Section>
             <GameList games={others.slice(0, 3)} />
+            {store.games.some((g) => winner(g)) && <StatsLink href="/stats/">{t.stats.title}<Icon name="next" size={20} /></StatsLink>}
           </section>
         )}
       </Body>

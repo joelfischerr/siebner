@@ -91,6 +91,38 @@ test("shows highlights between rounds and gives cards back after a mistaken bust
   await expect(stats).toContainText(/Costliest bust−22.*Mia/);
 });
 
+test("adds finished games up into player stats", async ({ page }) => {
+  await newGame(page, ["Mia", "Leo"]);
+  await round(page, [150, "bust"]);
+  await round(page, [60, 20]);
+  await page.goto("/");
+  await page.getByRole("link", { name: "Player stats" }).click();
+  await page.getByRole("link", { name: /Mia.*1 game, 105.0 per round.*1 win/ }).click();
+  await expect(page.getByRole("heading", { name: "Mia" })).toBeVisible();
+  await expect(page.getByText("1 ahead, 0 behind")).toBeVisible();
+  await page.getByRole("button", { name: "Back" }).click();
+  await page.getByRole("link", { name: /Leo/ }).click();
+  await expect(page.getByText("1 of 2 rounds")).toBeVisible();
+});
+
+test("shares the result as a picture, or saves it when sharing isn't possible", async ({ page }) => {
+  await newGame(page, ["Mia", "Leo"]);
+  await round(page, [150, "bust"]);
+  await round(page, [60, 20]);
+  await page.evaluate(() => {
+    const w = window as unknown as { shared: string[] };
+    w.shared = [];
+    Object.defineProperty(navigator, "canShare", { configurable: true, value: () => true });
+    Object.defineProperty(navigator, "share", { configurable: true, value: async (d: ShareData) => void w.shared.push(`${d.files![0]!.type} ${d.files![0]!.size > 10_000}`) });
+  });
+  await page.getByTestId("share").click();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { shared: string[] }).shared)).toEqual(["image/png true"]);
+  await page.evaluate(() => Object.defineProperty(navigator, "canShare", { configurable: true, value: () => false }));
+  const download = page.waitForEvent("download");
+  await page.getByTestId("share").click();
+  expect((await download).suggestedFilename()).toMatch(/^siebner-\d{4}-\d\d-\d\d\.png$/);
+});
+
 test("won't finish a round while someone is missing", async ({ page }) => {
   await newGame(page, ["Mia", "Leo"]);
   await page.getByTestId("score").click();

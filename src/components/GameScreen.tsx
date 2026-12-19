@@ -3,14 +3,15 @@ import { css, keyframes, styled } from "@yak/react";
 import { useEffect, useRef, useState } from "react";
 import { dealer, type Game, hasDraft, standings, tiedLeaders, winner } from "@/domain/game";
 import { isFlip7, points } from "@/domain/score";
-import { useLang, useText } from "@/i18n";
-import { clearReveal, markHintSeen, pendingReveal, rematch, useStore } from "@/store/store";
+import { useDate, useLang, useText } from "@/i18n";
+import { clearReveal, markHintSeen, pendingReveal, rematch, showToast, useStore } from "@/store/store";
 import { PLAYER_HUES, playerHue } from "@/theme/hues";
 import { color, ease, font } from "@/theme/tokens.yak";
 import { Icon } from "./icons";
 import { buzz, isCalm, useSlide } from "./motion";
 import { Highlights } from "./Highlights";
 import { Rolling } from "./Rolling";
+import { shareResult } from "./shareResult";
 import { Body, Button, ButtonLink, Disc, Footer, Heading, IconLink, Screen, TopBar } from "./ui";
 
 const pop = keyframes`
@@ -39,7 +40,7 @@ const Note = styled.p`
 const Lanes = styled.ol`position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px;`;
 const LaneRow = styled.li`position: relative;`;
 const Head = styled.div`display: flex; align-items: center; gap: 10px; height: 34px;`;
-const Rank = styled.span`width: 20px; text-align: right; font-weight: 800; color: ${color.inkSoft}; font-variant-numeric: tabular-nums;`;
+const Rank = styled.span`flex: none; width: 20px; text-align: right; font-weight: 800; color: ${color.inkSoft}; font-variant-numeric: tabular-nums;`;
 const Who = styled.span`
   min-width: 0;
   overflow: hidden;
@@ -219,6 +220,8 @@ function KeepHint() {
 export function GameScreen({ game }: { game: Game }) {
   const t = useText();
   const lang = useLang();
+  const date = useDate();
+  const sharing = useRef(false);
   // After a round, start from the old totals and let the new ones roll in.
   const [revealing, setRevealing] = useState(() => pendingReveal(game.id));
   const [celebrate, setCelebrate] = useState(false);
@@ -241,6 +244,18 @@ export function GameScreen({ game }: { game: Game }) {
   const shown = revealing ? game.rounds.length - 1 : game.rounds.length;
   const round = game.rounds.length + 1;
   const tied = revealing ? [] : tiedLeaders(game);
+
+  async function share() {
+    if (sharing.current) return;
+    sharing.current = true;
+    try {
+      await shareResult(game, t, date(game.createdAt));
+    } catch {
+      showToast("shareFailed");
+    } finally {
+      sharing.current = false;
+    }
+  }
 
   return (
     <Screen>
@@ -265,7 +280,10 @@ export function GameScreen({ game }: { game: Game }) {
       {celebrate && <Confetti />}
       <Footer>
         {over
-          ? <Button grow onClick={() => rematch(game)} data-testid="rematch">{t.win.rematch}</Button>
+          ? <>
+              <Button tone="plain" onClick={share} data-testid="share">{t.win.share}</Button>
+              <Button grow onClick={() => rematch(game)} data-testid="rematch">{t.win.rematch}</Button>
+            </>
           : <ButtonLink grow href="/game/score/" data-testid="score">{hasDraft(game) ? t.game.resume(round) : t.game.score(round)}</ButtonLink>}
       </Footer>
     </Screen>

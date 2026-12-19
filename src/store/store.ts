@@ -5,7 +5,7 @@ import { parseGame } from "./parse";
 
 export type Lang = "en" | "de";
 export type Settings = { lang: Lang | "auto"; awake: boolean; calm: boolean };
-export type ToastKind = "deleted" | "corrected" | "saveFailed";
+export type ToastKind = "deleted" | "corrected" | "saveFailed" | "shareFailed";
 type Toast = { id: number; kind: ToastKind; undo?: State };
 
 export type State = {
